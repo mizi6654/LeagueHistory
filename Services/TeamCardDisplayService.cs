@@ -292,11 +292,6 @@ namespace League.Services
                 JArray myTeam = isInTeamOne ? teamOne : teamTwo;
                 int myRow = isInTeamOne ? 0 : 1;
 
-                //if (enemyTeam == null || enemyTeam.Count == 0)
-                //{
-                //    Debug.WriteLine("[ShowEnemyTeamCards] 敌方队伍为空");
-                //    return;
-                //}
                 if (enemyTeam == null || enemyTeam.Count == 0)
                 {
                     // 只有人机模式才需要特殊处理（teamTwo 经常是空的）

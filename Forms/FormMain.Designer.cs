@@ -57,6 +57,7 @@ namespace League
             chkAutoAccept = new CheckBox();
             chkSkipEndOfGameStats = new CheckBox();
             chkSkipHonor = new CheckBox();
+            chkReturnToLobbyAfterGame = new CheckBox();
             groupBox2 = new GroupBox();
             label7 = new Label();
             label6 = new Label();
@@ -94,6 +95,7 @@ namespace League
             txtCustomContent = new TextBox();
             rbModeCustom = new RadioButton();
             rbModeMatch = new RadioButton();
+
             panel1.SuspendLayout();
             statusStrip1.SuspendLayout();
             imageTabControl1.SuspendLayout();
@@ -142,7 +144,7 @@ namespace League
             // toolStripStatusLabelTip
             // 
             toolStripStatusLabelTip.Name = "toolStripStatusLabelTip";
-            toolStripStatusLabelTip.Size = new Size(1146, 17);
+            toolStripStatusLabelTip.Size = new Size(1177, 17);
             toolStripStatusLabelTip.Spring = true;
             toolStripStatusLabelTip.TextAlign = ContentAlignment.MiddleLeft;
             // 
@@ -310,9 +312,10 @@ namespace League
             groupBox3.Controls.Add(chkAutoAccept);
             groupBox3.Controls.Add(chkSkipEndOfGameStats);
             groupBox3.Controls.Add(chkSkipHonor);
+            groupBox3.Controls.Add(chkReturnToLobbyAfterGame);
             groupBox3.Location = new Point(16, 6);
             groupBox3.Name = "groupBox3";
-            groupBox3.Size = new Size(1077, 126);
+            groupBox3.Size = new Size(1077, 155);
             groupBox3.TabIndex = 15;
             groupBox3.TabStop = false;
             groupBox3.Text = "自动化功能";
@@ -396,13 +399,23 @@ namespace League
             chkSkipHonor.Text = "自动跳过点赞界面";
             chkSkipHonor.UseVisualStyleBackColor = true;
             // 
+            // chkReturnToLobbyAfterGame
+            // 
+            chkReturnToLobbyAfterGame.AutoSize = true;
+            chkReturnToLobbyAfterGame.Location = new Point(22, 126);
+            chkReturnToLobbyAfterGame.Name = "chkReturnToLobbyAfterGame";
+            chkReturnToLobbyAfterGame.Size = new Size(291, 21);
+            chkReturnToLobbyAfterGame.TabIndex = 14;
+            chkReturnToLobbyAfterGame.Text = "游戏结束后自动返回模式房间（组队时自动跳过）";
+            chkReturnToLobbyAfterGame.UseVisualStyleBackColor = true;
+            // 
             // groupBox2
             // 
             groupBox2.Controls.Add(label7);
             groupBox2.Controls.Add(label6);
             groupBox2.Controls.Add(btnCloseClients);
             groupBox2.Controls.Add(btnRestartUx);
-            groupBox2.Location = new Point(16, 354);
+            groupBox2.Location = new Point(16, 360);
             groupBox2.Name = "groupBox2";
             groupBox2.Size = new Size(1077, 116);
             groupBox2.TabIndex = 14;
@@ -499,7 +512,7 @@ namespace League
             groupBox1.Controls.Add(chkRanked);
             groupBox1.Controls.Add(chkNormal);
             groupBox1.Controls.Add(lkbPreliminary);
-            groupBox1.Location = new Point(16, 154);
+            groupBox1.Location = new Point(16, 171);
             groupBox1.Name = "groupBox1";
             groupBox1.Size = new Size(1077, 179);
             groupBox1.TabIndex = 6;
@@ -855,6 +868,7 @@ namespace League
         private CheckBox chkHideSelf;
         private CheckBox chkSkipEndOfGameStats;
         private CheckBox chkSkipHonor;
+        private CheckBox chkReturnToLobbyAfterGame;
         private GroupBox groupBox2;
         private Button btnCloseClients;
         private Button btnRestartUx;

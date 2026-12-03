@@ -181,6 +181,7 @@ namespace League
                 chkUseChampionName.Checked = _appConfig.UseChampionNameWhenSending; //发送战绩时是否使用英雄名称
                 chkSkipHonor.Checked = _appConfig.EnableSkipHonor;  //自动跳过点赞界面
                 chkSkipEndOfGameStats.Checked = _appConfig.EnableSkipEndOfGameStats;    //自动跳过结算统计界面
+                chkReturnToLobbyAfterGame.Checked = _appConfig.EnableReturnToLobbyAfterGame; //游戏结束后返回模式房间
                 chkAutoSkinSelect.Checked = _appConfig.EnableAutoSkinSelect;    // 是否自动配置皮肤
 
                 // 消息发送恢复快捷键显示
@@ -251,6 +252,7 @@ namespace League
                 chkUseChampionName.CheckedChanged += UseChampionName_CheckedChanged;
                 chkSkipHonor.CheckedChanged += ChkSkipHonor_CheckedChanged;
                 chkSkipEndOfGameStats.CheckedChanged += ChkSkipEndOfGameStats_CheckedChanged;
+                chkReturnToLobbyAfterGame.CheckedChanged += ChkReturnToLobbyAfterGame_CheckedChanged;
                 cboCardMatchCount.SelectedIndexChanged += cboCardMatchCount_SelectedIndexChanged;
                 chkAutoSkinSelect.CheckedChanged += chkAutoSkinSelect_CheckedChanged;
 
@@ -333,7 +335,7 @@ namespace League
                     if (summonerOk)
                     {
                         //sgpOk = await Globals.sgpClient.InitSgpAsync(Globals.lcuClient.Client);
-                        sgpOk = await Globals.sgpClient.InitSgpAsync(Globals.lcuClient.Client,LcuManager.Instance.SgpServerId);
+                        sgpOk = await Globals.sgpClient.InitSgpAsync(Globals.lcuClient.Client, LcuManager.Instance.SgpServerId);
                     }
 
                     //Debug.WriteLine($"[就绪检查] 第 {i}/{maxAttempts} 次 → summoner={summonerOk}, sgp={sgpOk}");
@@ -471,7 +473,7 @@ namespace League
                 Debug.WriteLine("[LCU] 会话/SGP 等待超时，仍尝试初始化（可能空白，可后续强制刷新）");
                 // 再试一次 SGP，不阻塞后续 phase 监听
                 //_ = await Globals.sgpClient.InitSgpAsync(Globals.lcuClient.Client);
-                _ = await Globals.sgpClient.InitSgpAsync(Globals.lcuClient.Client,LcuManager.Instance.SgpServerId);
+                _ = await Globals.sgpClient.InitSgpAsync(Globals.lcuClient.Client, LcuManager.Instance.SgpServerId);
             }
             else
             {
@@ -579,7 +581,7 @@ namespace League
 
             //Debug.WriteLine("[InitializeDefaultTab] 完成");
         }
-        
+
 
         private async void btn_search_Click(object sender, EventArgs e)
         {
@@ -1175,6 +1177,17 @@ namespace League
             _appConfig.EnableSkipEndOfGameStats = chkSkipEndOfGameStats.Checked;
             SaveAppConfig();
             Debug.WriteLine($"[游戏结束配置] 跳过结算界面 已更新: {_appConfig.EnableSkipEndOfGameStats}");
+        }
+
+        /// <summary>
+        /// 游戏结束后是否自动返回模式房间
+        /// </summary>
+        private void ChkReturnToLobbyAfterGame_CheckedChanged(object? sender, EventArgs e)
+        {
+            if (_appConfig == null) return;
+            _appConfig.EnableReturnToLobbyAfterGame = chkReturnToLobbyAfterGame.Checked;
+            SaveAppConfig();
+            Debug.WriteLine($"[游戏结束配置] 自动返回模式房间 已更新: {_appConfig.EnableReturnToLobbyAfterGame}");
         }
 
         /// <summary>

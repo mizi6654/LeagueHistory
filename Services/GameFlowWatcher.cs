@@ -264,13 +264,35 @@ namespace League.Services
                              || previousPhase == "EndOfGame"
                              || previousPhase == "PreEndOfGame";
 
+            //if (shouldHandle)
+            //{
+            //    if (!string.IsNullOrEmpty(Globals.CurrGameMod))
+            //    {
+            //        _cleanupService.MarkGameJustEnded();
+            //        Debug.WriteLine(
+            //            $"[HandleGameEnd] 已标记游戏结束，等待Lobby后返回模式 {Globals.CurrGameMod}");
+            //    }
+
+            //    await _cleanupService.HandleGameEndAsync(previousPhase);
+            //    _autoAccepter.Reset();
+            //    _autoPickService.Reset();
+            //}
+
             if (shouldHandle)
             {
-                if (!string.IsNullOrEmpty(Globals.CurrGameMod))
+                var config = _form.GetAppConfig();
+                bool enableReturn = config?.EnableReturnToLobbyAfterGame == true;
+
+                if (enableReturn && !string.IsNullOrEmpty(Globals.CurrGameMod))
                 {
                     _cleanupService.MarkGameJustEnded();
                     Debug.WriteLine(
-                        $"[HandleGameEnd] 已标记游戏结束，等待Lobby后返回模式 {Globals.CurrGameMod}");
+                        $"[HandleGameEnd] 已开启返回模式房间，等待 Lobby 后返回模式 {Globals.CurrGameMod}");
+                }
+                else
+                {
+                    Debug.WriteLine(
+                        $"[HandleGameEnd] 未开启返回模式房间或 CurrGameMod 为空，跳过自动返回");
                 }
 
                 await _cleanupService.HandleGameEndAsync(previousPhase);

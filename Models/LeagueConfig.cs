@@ -76,6 +76,12 @@ namespace League.Models
         public bool EnableSkipEndOfGameStats { get; set; } = false;
 
         /// <summary>
+        /// 游戏结束后是否自动返回对应模式房间
+        /// 开启时若处于组队（双排/多排）状态，会跳过创建新大厅，避免退队
+        /// </summary>
+        public bool EnableReturnToLobbyAfterGame { get; set; } = true;
+
+        /// <summary>
         /// 英雄偏好皮肤：key=championId, value=skinId
         /// </summary>
         public Dictionary<int, int> PreferredChampionSkins { get; set; } = new();
