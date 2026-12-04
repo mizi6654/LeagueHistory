@@ -867,6 +867,73 @@ namespace League
                 || (txtHotkeyFullTeam?.Focused ?? false);
         }
 
+        //private void HotkeyTextBox_KeyDown(object? sender, KeyEventArgs e)
+        //{
+        //    if (sender is not TextBox tb || _appConfig == null) return;
+
+        //    e.SuppressKeyPress = true;
+        //    e.Handled = true;
+
+        //    // Backspace / Delete → 该项恢复默认
+        //    if (e.KeyCode is Keys.Back or Keys.Delete)
+        //    {
+        //        if (tb == txtHotkeyChampSelect)
+        //        {
+        //            tb.Text = "Ctrl+F7";
+        //            _appConfig.HotkeyChampSelect = tb.Text;
+        //        }
+        //        else if (tb == txtHotkeyMyTeam)
+        //        {
+        //            tb.Text = "F9";
+        //            _appConfig.HotkeyMyTeam = tb.Text;
+        //        }
+        //        else if (tb == txtHotkeyFullTeam)
+        //        {
+        //            tb.Text = "F11";
+        //            _appConfig.HotkeyFullTeam = tb.Text;
+        //        }
+
+        //        SaveAppConfig();
+        //        _hotkeyManager?.ApplyConfig(_appConfig);
+        //        return;
+        //    }
+
+        //    // 忽略单独按下的修饰键
+        //    if (e.KeyCode is Keys.ControlKey or Keys.ShiftKey or Keys.Menu or Keys.LWin or Keys.RWin)
+        //        return;
+
+        //    string text = e.Control ? $"Ctrl+{e.KeyCode}" : e.KeyCode.ToString();
+
+        //    // 三个动作不能绑同一个键
+        //    foreach (var other in new[] { txtHotkeyChampSelect, txtHotkeyMyTeam, txtHotkeyFullTeam })
+        //    {
+        //        if (other != null && other != tb &&
+        //            string.Equals(other.Text, text, StringComparison.OrdinalIgnoreCase))
+        //        {
+        //            MessageBox.Show("该快捷键已被其他动作使用，请换一个。", "快捷键冲突",
+        //                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        //            return;
+        //        }
+        //    }
+
+        //    tb.Text = text;
+
+        //    if (tb == txtHotkeyChampSelect)
+        //        _appConfig.HotkeyChampSelect = text;
+        //    else if (tb == txtHotkeyMyTeam)
+        //        _appConfig.HotkeyMyTeam = text;
+        //    else if (tb == txtHotkeyFullTeam)
+        //        _appConfig.HotkeyFullTeam = text;
+
+        //    SaveAppConfig();
+        //    _hotkeyManager?.ApplyConfig(_appConfig);
+        //}
+
+        /// <summary>
+        /// 热键捕获（支持多修饰键）
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void HotkeyTextBox_KeyDown(object? sender, KeyEventArgs e)
         {
             if (sender is not TextBox tb || _appConfig == null) return;
@@ -874,7 +941,7 @@ namespace League
             e.SuppressKeyPress = true;
             e.Handled = true;
 
-            // Backspace / Delete → 该项恢复默认
+            // Backspace / Delete → 恢复默认
             if (e.KeyCode is Keys.Back or Keys.Delete)
             {
                 if (tb == txtHotkeyChampSelect)
@@ -902,9 +969,15 @@ namespace League
             if (e.KeyCode is Keys.ControlKey or Keys.ShiftKey or Keys.Menu or Keys.LWin or Keys.RWin)
                 return;
 
-            string text = e.Control ? $"Ctrl+{e.KeyCode}" : e.KeyCode.ToString();
+            // ★ 支持多组合：Ctrl / Shift / Alt
+            var parts = new List<string>();
+            if (e.Control) parts.Add("Ctrl");
+            if (e.Shift) parts.Add("Shift");
+            if (e.Alt) parts.Add("Alt");
+            parts.Add(e.KeyCode.ToString());
+            string text = string.Join("+", parts);
 
-            // 三个动作不能绑同一个键
+            // 冲突检测（三个框不能相同）——原逻辑保留
             foreach (var other in new[] { txtHotkeyChampSelect, txtHotkeyMyTeam, txtHotkeyFullTeam })
             {
                 if (other != null && other != tb &&
@@ -928,7 +1001,6 @@ namespace League
             SaveAppConfig();
             _hotkeyManager?.ApplyConfig(_appConfig);
         }
-
         #endregion
 
         #region 自动化操作事件处理方法

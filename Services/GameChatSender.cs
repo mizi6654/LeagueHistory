@@ -165,15 +165,38 @@ namespace League.Services
             return (isCustomMode, msg);
         }
 
+        //private async Task SendMessageAsync(string msg, bool isChampSelect)
+        //{
+        //    if (string.IsNullOrWhiteSpace(msg)) return;
+
+        //    bool success = isChampSelect
+        //        ? await Globals.lcuClient.SendChampSelectMessageAsync(msg)
+        //        : await Globals.lcuClient.SendInGameMessageAsync(msg);
+
+        //    Debug.WriteLine($"[消息发送] {(isChampSelect ? "选人阶段" : "游戏内")} 发送 {(success ? "成功" : "失败")}");
+        //}
+
         private async Task SendMessageAsync(string msg, bool isChampSelect)
         {
-            if (string.IsNullOrWhiteSpace(msg)) return;
+            if (string.IsNullOrWhiteSpace(msg))
+            {
+                Debug.WriteLine("[消息发送] 内容为空，跳过");
+                return;
+            }
+
+            string phaseTag = isChampSelect ? "选人" : "游戏内";
+            Debug.WriteLine($"[消息发送] ===== 准备发送 ({phaseTag}) 总长度={msg.Length} =====");
+
+            // 按行完整打印，便于和 GameInput 分段对照
+            var allLines = msg.Split(new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < allLines.Length; i++)
+                Debug.WriteLine($"[消息发送] 原始行[{i + 1}/{allLines.Length}] 字数={allLines[i].Length} 内容=【{allLines[i].Trim()}】");
 
             bool success = isChampSelect
                 ? await Globals.lcuClient.SendChampSelectMessageAsync(msg)
                 : await Globals.lcuClient.SendInGameMessageAsync(msg);
 
-            Debug.WriteLine($"[消息发送] {(isChampSelect ? "选人阶段" : "游戏内")} 发送 {(success ? "成功" : "失败")}");
+            Debug.WriteLine($"[消息发送] ({phaseTag}) 发送结束 success={success}");
         }
 
         private async Task<string> GetGameflowPhaseSafeAsync()

@@ -95,7 +95,6 @@ namespace League
             txtCustomContent = new TextBox();
             rbModeCustom = new RadioButton();
             rbModeMatch = new RadioButton();
-
             panel1.SuspendLayout();
             statusStrip1.SuspendLayout();
             imageTabControl1.SuspendLayout();
@@ -803,7 +802,7 @@ namespace League
             Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "FormMain";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "联盟视界 League v1.1.4";
+            Text = "联盟视界 League v1.1.5";
             Load += FormMain_Load;
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
