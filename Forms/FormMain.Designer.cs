@@ -95,6 +95,32 @@ namespace League
             txtCustomContent = new TextBox();
             rbModeCustom = new RadioButton();
             rbModeMatch = new RadioButton();
+            tabPage6 = new TabPage();
+            lblChatFeatureTip = new Label();
+            grpApiAuth = new GroupBox();
+            txtDeepSeekApiKey = new TextBox();
+            lblApiTip = new Label();
+            grpWebAuth = new GroupBox();
+            txtDeepSeekCookie = new TextBox();
+            lblCookie = new Label();
+            lblToken = new Label();
+            lblWebAuthStatus = new Label();
+            btnClearWebAuth = new Button();
+            btnOpenDeepSeekLogin = new Button();
+            lblWebAuthTip = new Label();
+            txtDeepSeekToken = new TextBox();
+            lblProvider = new Label();
+            lnkChatOcrFolder = new LinkLabel();
+            lblChatRegion = new Label();
+            lblHotkeyHide = new Label();
+            txtChatHotkeyHide = new TextBox();
+            lblHotkeyShow = new Label();
+            chkChatTranslateEnable = new CheckBox();
+            cboChatProvider = new ComboBox();
+            txtChatHotkeyShow = new TextBox();
+            chkChatOverlayClickThrough = new CheckBox();
+            btnCalibrateRegion = new Button();
+            btnTestRecognize = new Button();
             panel1.SuspendLayout();
             statusStrip1.SuspendLayout();
             imageTabControl1.SuspendLayout();
@@ -110,6 +136,9 @@ namespace League
             groupBox1.SuspendLayout();
             tabPage5.SuspendLayout();
             groupBox4.SuspendLayout();
+            tabPage6.SuspendLayout();
+            grpApiAuth.SuspendLayout();
+            grpWebAuth.SuspendLayout();
             SuspendLayout();
             // 
             // panel1
@@ -277,6 +306,7 @@ namespace League
             // 
             tabControl1.Controls.Add(tabPage4);
             tabControl1.Controls.Add(tabPage5);
+            tabControl1.Controls.Add(tabPage6);
             tabControl1.Dock = DockStyle.Fill;
             tabControl1.Location = new Point(0, 0);
             tabControl1.Name = "tabControl1";
@@ -672,7 +702,7 @@ namespace League
             groupBox4.Size = new Size(545, 120);
             groupBox4.TabIndex = 7;
             groupBox4.TabStop = false;
-            groupBox4.Text = "快捷键配置（点击输入框后按下要绑定的快捷键，支持 Ctrl+Fx...）";
+            groupBox4.Text = "快捷键配置（点击输入框后按下要绑定的快捷键，支持 Ctrl+Shift/Alt+Fx....）";
             // 
             // txtHotkeyFullTeam
             // 
@@ -793,6 +823,267 @@ namespace League
             rbModeMatch.Text = "发送战绩信息";
             rbModeMatch.UseVisualStyleBackColor = true;
             // 
+            // tabPage6
+            // 
+            tabPage6.Controls.Add(lblChatFeatureTip);
+            tabPage6.Controls.Add(grpApiAuth);
+            tabPage6.Controls.Add(grpWebAuth);
+            tabPage6.Controls.Add(lblProvider);
+            tabPage6.Controls.Add(lnkChatOcrFolder);
+            tabPage6.Controls.Add(lblChatRegion);
+            tabPage6.Controls.Add(lblHotkeyHide);
+            tabPage6.Controls.Add(txtChatHotkeyHide);
+            tabPage6.Controls.Add(lblHotkeyShow);
+            tabPage6.Controls.Add(chkChatTranslateEnable);
+            tabPage6.Controls.Add(cboChatProvider);
+            tabPage6.Controls.Add(txtChatHotkeyShow);
+            tabPage6.Controls.Add(chkChatOverlayClickThrough);
+            tabPage6.Controls.Add(btnCalibrateRegion);
+            tabPage6.Controls.Add(btnTestRecognize);
+            tabPage6.Location = new Point(4, 26);
+            tabPage6.Name = "tabPage6";
+            tabPage6.Padding = new Padding(3);
+            tabPage6.Size = new Size(1177, 758);
+            tabPage6.TabIndex = 2;
+            tabPage6.Text = "聊天翻译";
+            tabPage6.UseVisualStyleBackColor = true;
+            // 
+            // lblChatFeatureTip
+            // 
+            lblChatFeatureTip.Location = new Point(760, 80);
+            lblChatFeatureTip.Name = "lblChatFeatureTip";
+            lblChatFeatureTip.Size = new Size(380, 200);
+            lblChatFeatureTip.TabIndex = 15;
+            lblChatFeatureTip.Text = "使用说明\r\n· 先选「识别通道」\r\n· 网页版：内嵌登录或粘贴 Token 后，校准区域，F8 识别\r\n· 官方 API：填写 sk- Key（会扣费）\r\n· 识别结果只显示在悬浮窗，不改游戏客户端\r\n· 网页逆向接口可能失效，仅供个人测试";
+            // 
+            // grpApiAuth
+            // 
+            grpApiAuth.Controls.Add(txtDeepSeekApiKey);
+            grpApiAuth.Controls.Add(lblApiTip);
+            grpApiAuth.Location = new Point(20, 340);
+            grpApiAuth.Name = "grpApiAuth";
+            grpApiAuth.Size = new Size(720, 100);
+            grpApiAuth.TabIndex = 14;
+            grpApiAuth.TabStop = false;
+            grpApiAuth.Text = "官方 API（收费）";
+            // 
+            // txtDeepSeekApiKey
+            // 
+            txtDeepSeekApiKey.Location = new Point(12, 58);
+            txtDeepSeekApiKey.Name = "txtDeepSeekApiKey";
+            txtDeepSeekApiKey.PlaceholderText = "sk-... 官方 API Key";
+            txtDeepSeekApiKey.Size = new Size(690, 23);
+            txtDeepSeekApiKey.TabIndex = 1;
+            // 
+            // lblApiTip
+            // 
+            lblApiTip.Location = new Point(12, 22);
+            lblApiTip.Name = "lblApiTip";
+            lblApiTip.Size = new Size(690, 34);
+            lblApiTip.TabIndex = 0;
+            lblApiTip.Text = "收费：需在 platform.deepseek.com 创建 API Key，按用量扣费。与网页登录不是同一套。";
+            // 
+            // grpWebAuth
+            // 
+            grpWebAuth.Controls.Add(txtDeepSeekCookie);
+            grpWebAuth.Controls.Add(lblCookie);
+            grpWebAuth.Controls.Add(lblToken);
+            grpWebAuth.Controls.Add(lblWebAuthStatus);
+            grpWebAuth.Controls.Add(btnClearWebAuth);
+            grpWebAuth.Controls.Add(btnOpenDeepSeekLogin);
+            grpWebAuth.Controls.Add(lblWebAuthTip);
+            grpWebAuth.Controls.Add(txtDeepSeekToken);
+            grpWebAuth.Location = new Point(20, 80);
+            grpWebAuth.Name = "grpWebAuth";
+            grpWebAuth.Size = new Size(720, 250);
+            grpWebAuth.TabIndex = 13;
+            grpWebAuth.TabStop = false;
+            grpWebAuth.Text = "网页版登录（免费）";
+            // 
+            // txtDeepSeekCookie
+            // 
+            txtDeepSeekCookie.Location = new Point(12, 208);
+            txtDeepSeekCookie.Multiline = true;
+            txtDeepSeekCookie.Name = "txtDeepSeekCookie";
+            txtDeepSeekCookie.PlaceholderText = "可选；内嵌登录可自动带出，或插件复制整段 Cookie";
+            txtDeepSeekCookie.ScrollBars = ScrollBars.Vertical;
+            txtDeepSeekCookie.Size = new Size(690, 32);
+            txtDeepSeekCookie.TabIndex = 9;
+            // 
+            // lblCookie
+            // 
+            lblCookie.AutoSize = true;
+            lblCookie.Location = new Point(12, 190);
+            lblCookie.Name = "lblCookie";
+            lblCookie.Size = new Size(133, 17);
+            lblCookie.TabIndex = 8;
+            lblCookie.Text = "Cookie（可选，更稳）";
+            // 
+            // lblToken
+            // 
+            lblToken.AutoSize = true;
+            lblToken.Location = new Point(12, 118);
+            lblToken.Name = "lblToken";
+            lblToken.Size = new Size(117, 17);
+            lblToken.TabIndex = 7;
+            lblToken.Text = "userToken（必填）";
+            // 
+            // lblWebAuthStatus
+            // 
+            lblWebAuthStatus.Location = new Point(310, 84);
+            lblWebAuthStatus.Name = "lblWebAuthStatus";
+            lblWebAuthStatus.Size = new Size(380, 17);
+            lblWebAuthStatus.TabIndex = 6;
+            lblWebAuthStatus.Text = "未登录";
+            // 
+            // btnClearWebAuth
+            // 
+            btnClearWebAuth.Location = new Point(180, 78);
+            btnClearWebAuth.Name = "btnClearWebAuth";
+            btnClearWebAuth.Size = new Size(120, 30);
+            btnClearWebAuth.TabIndex = 5;
+            btnClearWebAuth.Text = "清除已保存登录";
+            btnClearWebAuth.UseVisualStyleBackColor = true;
+            // 
+            // btnOpenDeepSeekLogin
+            // 
+            btnOpenDeepSeekLogin.Location = new Point(12, 78);
+            btnOpenDeepSeekLogin.Name = "btnOpenDeepSeekLogin";
+            btnOpenDeepSeekLogin.Size = new Size(160, 30);
+            btnOpenDeepSeekLogin.TabIndex = 4;
+            btnOpenDeepSeekLogin.Text = "打开内嵌浏览器登录";
+            btnOpenDeepSeekLogin.UseVisualStyleBackColor = true;
+            // 
+            // lblWebAuthTip
+            // 
+            lblWebAuthTip.Location = new Point(12, 22);
+            lblWebAuthTip.Name = "lblWebAuthTip";
+            lblWebAuthTip.Size = new Size(702, 52);
+            lblWebAuthTip.TabIndex = 3;
+            lblWebAuthTip.Text = "使用你的 DeepSeek 网页账号额度。推荐点「打开内嵌浏览器登录」，登录成功后自动填写 Token。\r\n也可手动粘贴。识别时：截取游戏聊天区 → 发给网页抄写/翻译 → 结果在悬浮窗显示。非正式 API，可能因风控或接口变更失效。";
+            // 
+            // txtDeepSeekToken
+            // 
+            txtDeepSeekToken.Location = new Point(12, 138);
+            txtDeepSeekToken.Multiline = true;
+            txtDeepSeekToken.Name = "txtDeepSeekToken";
+            txtDeepSeekToken.PlaceholderText = "自动登录后填入，或手动粘贴 userToken";
+            txtDeepSeekToken.ScrollBars = ScrollBars.Vertical;
+            txtDeepSeekToken.Size = new Size(690, 48);
+            txtDeepSeekToken.TabIndex = 2;
+            // 
+            // lblProvider
+            // 
+            lblProvider.AutoSize = true;
+            lblProvider.Location = new Point(20, 48);
+            lblProvider.Name = "lblProvider";
+            lblProvider.Size = new Size(56, 17);
+            lblProvider.TabIndex = 12;
+            lblProvider.Text = "识别通道";
+            // 
+            // lnkChatOcrFolder
+            // 
+            lnkChatOcrFolder.AutoSize = true;
+            lnkChatOcrFolder.Location = new Point(20, 585);
+            lnkChatOcrFolder.Name = "lnkChatOcrFolder";
+            lnkChatOcrFolder.Size = new Size(139, 17);
+            lnkChatOcrFolder.TabIndex = 11;
+            lnkChatOcrFolder.TabStop = true;
+            lnkChatOcrFolder.Text = "打开截图目录 (ChatOcr)";
+            // 
+            // lblChatRegion
+            // 
+            lblChatRegion.AutoSize = true;
+            lblChatRegion.Location = new Point(20, 560);
+            lblChatRegion.Name = "lblChatRegion";
+            lblChatRegion.Size = new Size(75, 17);
+            lblChatRegion.TabIndex = 10;
+            lblChatRegion.Text = "区域: 未校准";
+            // 
+            // lblHotkeyHide
+            // 
+            lblHotkeyHide.AutoSize = true;
+            lblHotkeyHide.Location = new Point(290, 455);
+            lblHotkeyHide.Name = "lblHotkeyHide";
+            lblHotkeyHide.Size = new Size(92, 17);
+            lblHotkeyHide.TabIndex = 9;
+            lblHotkeyHide.Text = "隐藏悬浮窗热键";
+            // 
+            // txtChatHotkeyHide
+            // 
+            txtChatHotkeyHide.Location = new Point(420, 452);
+            txtChatHotkeyHide.Name = "txtChatHotkeyHide";
+            txtChatHotkeyHide.ReadOnly = true;
+            txtChatHotkeyHide.Size = new Size(120, 23);
+            txtChatHotkeyHide.TabIndex = 8;
+            txtChatHotkeyHide.Text = "F10";
+            // 
+            // lblHotkeyShow
+            // 
+            lblHotkeyShow.AutoSize = true;
+            lblHotkeyShow.Location = new Point(20, 455);
+            lblHotkeyShow.Name = "lblHotkeyShow";
+            lblHotkeyShow.Size = new Size(85, 17);
+            lblHotkeyShow.TabIndex = 7;
+            lblHotkeyShow.Text = "显示/识别热键";
+            // 
+            // chkChatTranslateEnable
+            // 
+            chkChatTranslateEnable.AutoSize = true;
+            chkChatTranslateEnable.Location = new Point(20, 16);
+            chkChatTranslateEnable.Name = "chkChatTranslateEnable";
+            chkChatTranslateEnable.Size = new Size(123, 21);
+            chkChatTranslateEnable.TabIndex = 0;
+            chkChatTranslateEnable.Text = "启用聊天识别翻译";
+            chkChatTranslateEnable.UseVisualStyleBackColor = true;
+            // 
+            // cboChatProvider
+            // 
+            cboChatProvider.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboChatProvider.FormattingEnabled = true;
+            cboChatProvider.Items.AddRange(new object[] { "网页版（免费）· 登录调用 chat.deepseek.com", "官方 API（收费）· api.deepseek.com" });
+            cboChatProvider.Location = new Point(100, 44);
+            cboChatProvider.Name = "cboChatProvider";
+            cboChatProvider.Size = new Size(280, 25);
+            cboChatProvider.TabIndex = 1;
+            // 
+            // txtChatHotkeyShow
+            // 
+            txtChatHotkeyShow.Location = new Point(150, 452);
+            txtChatHotkeyShow.Name = "txtChatHotkeyShow";
+            txtChatHotkeyShow.ReadOnly = true;
+            txtChatHotkeyShow.Size = new Size(120, 23);
+            txtChatHotkeyShow.TabIndex = 3;
+            txtChatHotkeyShow.Text = "F8";
+            // 
+            // chkChatOverlayClickThrough
+            // 
+            chkChatOverlayClickThrough.AutoSize = true;
+            chkChatOverlayClickThrough.Location = new Point(20, 488);
+            chkChatOverlayClickThrough.Name = "chkChatOverlayClickThrough";
+            chkChatOverlayClickThrough.Size = new Size(183, 21);
+            chkChatOverlayClickThrough.TabIndex = 4;
+            chkChatOverlayClickThrough.Text = "悬浮窗点击穿透（默认关闭）";
+            chkChatOverlayClickThrough.UseVisualStyleBackColor = true;
+            // 
+            // btnCalibrateRegion
+            // 
+            btnCalibrateRegion.Location = new Point(20, 520);
+            btnCalibrateRegion.Name = "btnCalibrateRegion";
+            btnCalibrateRegion.Size = new Size(120, 28);
+            btnCalibrateRegion.TabIndex = 5;
+            btnCalibrateRegion.Text = "校准聊天区域";
+            btnCalibrateRegion.UseVisualStyleBackColor = true;
+            // 
+            // btnTestRecognize
+            // 
+            btnTestRecognize.Location = new Point(150, 520);
+            btnTestRecognize.Name = "btnTestRecognize";
+            btnTestRecognize.Size = new Size(120, 28);
+            btnTestRecognize.TabIndex = 6;
+            btnTestRecognize.Text = "测试识别";
+            btnTestRecognize.UseVisualStyleBackColor = true;
+            // 
             // FormMain
             // 
             AutoScaleDimensions = new SizeF(7F, 17F);
@@ -828,6 +1119,12 @@ namespace League
             tabPage5.PerformLayout();
             groupBox4.ResumeLayout(false);
             groupBox4.PerformLayout();
+            tabPage6.ResumeLayout(false);
+            tabPage6.PerformLayout();
+            grpApiAuth.ResumeLayout(false);
+            grpApiAuth.PerformLayout();
+            grpWebAuth.ResumeLayout(false);
+            grpWebAuth.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -842,6 +1139,15 @@ namespace League
         private TabControl tabControl1;
         private TabPage tabPage4;
         private TabPage tabPage5;
+        private TabPage tabPage6;
+        private CheckBox chkChatTranslateEnable;
+        private ComboBox cboChatProvider;
+        private TextBox txtDeepSeekToken;
+        private TextBox txtChatHotkeyShow;
+        private Button btnCalibrateRegion;
+        private Button btnTestRecognize;
+        private CheckBox chkChatOverlayClickThrough;
+        private Label lblChatRegion;
         private CheckBox checkBoxFilterMode;
         private LinkLabel lkbPreliminary;
         public Panel panelMatchList;
@@ -897,5 +1203,22 @@ namespace League
         private StatusStrip statusStrip1;
         private ToolStripStatusLabel toolStripStatusLabelConnection;
         private ToolStripStatusLabel toolStripStatusLabelTip;
+        private Label lblHotkeyShow;
+        private Label lblHotkeyHide;
+        private TextBox txtChatHotkeyHide;
+        private LinkLabel lnkChatOcrFolder;
+        private Label lblProvider;
+        private GroupBox grpWebAuth;
+        private Label lblWebAuthTip;
+        private Button btnOpenDeepSeekLogin;
+        private Label lblWebAuthStatus;
+        private Button btnClearWebAuth;
+        private Label lblToken;
+        private TextBox txtDeepSeekCookie;
+        private Label lblCookie;
+        private GroupBox grpApiAuth;
+        private TextBox txtDeepSeekApiKey;
+        private Label lblApiTip;
+        private Label lblChatFeatureTip;
     }
 }

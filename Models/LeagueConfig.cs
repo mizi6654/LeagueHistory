@@ -121,5 +121,35 @@ namespace League.Models
         /// 小于等于 0 表示不自动清理
         /// </summary>
         public int LogRetentionDays { get; set; } = 7;
+
+        // ========== 聊天翻译 ==========
+        /// <summary>是否启用聊天识别翻译</summary>
+        public bool EnableChatTranslate { get; set; } = false;
+
+        /// <summary>识别提供商：0=DeepSeek网页版，1=DeepSeek官方API</summary>
+        public int ChatProvider { get; set; } = 0;
+
+        /// <summary>DeepSeek 网页版 userToken</summary>
+        public string DeepSeekWebToken { get; set; } = "";
+
+        public string DeepSeekWebCookie { get; set; } = "";
+
+        /// <summary>DeepSeek 官方 API Key（预留）</summary>
+        public string DeepSeekApiKey { get; set; } = "";
+
+        /// <summary>显示/识别热键（每次按都重新截图识别）</summary>
+        public string HotkeyChatShow { get; set; } = "F8";
+
+        /// <summary>隐藏悬浮窗热键</summary>
+        public string HotkeyChatHide { get; set; } = "F10";
+
+        /// <summary>悬浮窗是否点击穿透（默认关闭）</summary>
+        public bool ChatOverlayClickThrough { get; set; } = false;
+
+        /// <summary>聊天区域截图矩形（屏幕坐标）</summary>
+        public int ChatRegionX { get; set; } = 0;
+        public int ChatRegionY { get; set; } = 0;
+        public int ChatRegionWidth { get; set; } = 600;
+        public int ChatRegionHeight { get; set; } = 400;
     }
 }

@@ -1,4 +1,5 @@
-﻿using League.Extensions;
+﻿using League.ChatTranslate.Services;
+using League.Extensions;
 using League.Models;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -17,10 +18,16 @@ namespace League.Managers
         private HotkeySpec _champSelect = HotkeySpec.Parse("Ctrl+F7");
         private HotkeySpec _myTeam = HotkeySpec.Parse("F9");
         private HotkeySpec _fullTeam = HotkeySpec.Parse("F11");
+        private HotkeySpec _chatShow = HotkeySpec.Parse("F8");  
+        private HotkeySpec _chatHide = HotkeySpec.Parse("F10"); 
+
+        
 
         public event Action? OnMyTeamHotkey;      // 游戏内·我方
         public event Action? OnFullTeamHotkey;    // 游戏内·全队
         public event Action? OnChampSelectF7;     // 选人阶段发送（事件名可保持）
+        public event Action? OnChatShowHotkey;    //启用聊天识别
+        public event Action? OnChatHideHotkey;    //隐藏聊天识别
 
         public HotkeyManager(FormMain mainForm)
         {
@@ -36,8 +43,10 @@ namespace League.Managers
             _champSelect = HotkeySpec.Parse(config.HotkeyChampSelect, "Ctrl+F7");
             _myTeam = HotkeySpec.Parse(config.HotkeyMyTeam, "F9");
             _fullTeam = HotkeySpec.Parse(config.HotkeyFullTeam, "F11");
+            _chatShow = HotkeySpec.Parse(config.HotkeyChatShow, "F8");
+            _chatHide = HotkeySpec.Parse(config.HotkeyChatHide, "F10");
 
-            Debug.WriteLine($"[HotkeyManager] 热键已更新: 选人={_champSelect} 我方={_myTeam} 全队={_fullTeam}");
+            Debug.WriteLine($"[HotkeyManager] 热键已更新: 选人={_champSelect} 我方={_myTeam} 全队={_fullTeam} 聊天识别启用={_chatShow} 聊天识别隐藏={_chatHide}");
         }
 
         #region Windows API
@@ -120,10 +129,16 @@ namespace League.Managers
                     bool isShiftDown = (GetAsyncKeyState((int)Keys.ShiftKey) & 0x8000) != 0;
                     bool isAltDown = (GetAsyncKeyState((int)Keys.Menu) & 0x8000) != 0;
 
+                    //bool isTargetKey =
+                    //    _champSelect.Matches(key, isCtrlDown, isShiftDown, isAltDown) ||
+                    //    _myTeam.Matches(key, isCtrlDown, isShiftDown, isAltDown) ||
+                    //    _fullTeam.Matches(key, isCtrlDown, isShiftDown, isAltDown);
                     bool isTargetKey =
-                        _champSelect.Matches(key, isCtrlDown, isShiftDown, isAltDown) ||
-                        _myTeam.Matches(key, isCtrlDown, isShiftDown, isAltDown) ||
-                        _fullTeam.Matches(key, isCtrlDown, isShiftDown, isAltDown);
+                    _champSelect.Matches(key, isCtrlDown, isShiftDown, isAltDown) ||
+                    _myTeam.Matches(key, isCtrlDown, isShiftDown, isAltDown) ||
+                    _fullTeam.Matches(key, isCtrlDown, isShiftDown, isAltDown) ||
+                    _chatShow.Matches(key, isCtrlDown, isShiftDown, isAltDown) ||
+                    _chatHide.Matches(key, isCtrlDown, isShiftDown, isAltDown);
 
                     if (isTargetKey)
                     {
@@ -195,6 +210,18 @@ namespace League.Managers
             {
                 string phase = await GetGameflowPhaseSafe();
 
+                // 聊天识别：不限制阶段，随时可触发
+                if (_chatShow.Matches(key, isCtrlDown, isShiftDown, isAltDown))
+                {
+                    OnChatShowHotkey?.Invoke();
+                    return;
+                }
+                if (_chatHide.Matches(key, isCtrlDown, isShiftDown, isAltDown))
+                {
+                    OnChatHideHotkey?.Invoke();
+                    return;
+                }
+
                 if (_champSelect.Matches(key, isCtrlDown, isShiftDown, isAltDown))
                 {
                     if (phase == "ChampSelect")
@@ -254,6 +281,8 @@ namespace League.Managers
             OnMyTeamHotkey = null;
             OnFullTeamHotkey = null;
             OnChampSelectF7 = null;
+            OnChatShowHotkey = null;
+            OnChatHideHotkey = null;
         }
 
         //private readonly struct HotkeySpec
