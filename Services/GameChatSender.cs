@@ -211,5 +211,8 @@ namespace League.Services
                 return "Unknown";
             }
         }
+
+        // 发送到游戏消息，公开方法
+        public Task SendRawInGameAsync(string text) => SendMessageAsync(text, isChampSelect: false);
     }
 }

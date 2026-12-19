@@ -151,5 +151,23 @@ namespace League.Models
         public int ChatRegionY { get; set; } = 0;
         public int ChatRegionWidth { get; set; } = 600;
         public int ChatRegionHeight { get; set; } = 400;
+
+        /// <summary>识别后是否自动翻译（默认 false）</summary>
+        public bool ChatAutoTranslate { get; set; } = false;
+
+        /// <summary>游戏内框选聊天区域快捷键</summary>
+        public string HotkeyChatCalibrate { get; set; } = "Ctrl+F6";
+        /// <summary>0中文 1英语 2日语 3韩语</summary>
+        public int ChatTargetLangIndex { get; set; } = 0;
+        /// <summary>
+        /// OCR 抄写提示词。空字符串则使用程序内置默认。
+        /// </summary>
+        public string ChatOcrPrompt { get; set; } = "";
+
+        /// <summary>
+        /// 翻译提示词模板。空则用内置默认。
+        /// 可用占位符：{targetLang}、{source}
+        /// </summary>
+        public string ChatTranslatePrompt { get; set; } = "";
     }
 }

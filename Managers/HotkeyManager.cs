@@ -1,5 +1,4 @@
-﻿using League.ChatTranslate.Services;
-using League.Extensions;
+﻿using League.Extensions;
 using League.Models;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -20,6 +19,7 @@ namespace League.Managers
         private HotkeySpec _fullTeam = HotkeySpec.Parse("F11");
         private HotkeySpec _chatShow = HotkeySpec.Parse("F8");  
         private HotkeySpec _chatHide = HotkeySpec.Parse("F10"); 
+        private HotkeySpec _chatCalibrate = HotkeySpec.Parse("Ctrl+F6"); 
 
         
 
@@ -28,6 +28,7 @@ namespace League.Managers
         public event Action? OnChampSelectF7;     // 选人阶段发送（事件名可保持）
         public event Action? OnChatShowHotkey;    //启用聊天识别
         public event Action? OnChatHideHotkey;    //隐藏聊天识别
+        public event Action? OnChatCalibrateHotkey;    //游戏内框选聊天区
 
         public HotkeyManager(FormMain mainForm)
         {
@@ -45,8 +46,9 @@ namespace League.Managers
             _fullTeam = HotkeySpec.Parse(config.HotkeyFullTeam, "F11");
             _chatShow = HotkeySpec.Parse(config.HotkeyChatShow, "F8");
             _chatHide = HotkeySpec.Parse(config.HotkeyChatHide, "F10");
+            _chatCalibrate = HotkeySpec.Parse(config.HotkeyChatCalibrate, "Ctrl+F6");
 
-            Debug.WriteLine($"[HotkeyManager] 热键已更新: 选人={_champSelect} 我方={_myTeam} 全队={_fullTeam} 聊天识别启用={_chatShow} 聊天识别隐藏={_chatHide}");
+            Debug.WriteLine($"[HotkeyManager] 热键已更新: 选人={_champSelect} 我方={_myTeam} 全队={_fullTeam} 聊天识别启用={_chatShow} 聊天识别隐藏={_chatHide} 游戏内框选聊天区={_chatCalibrate}");
         }
 
         #region Windows API
@@ -94,32 +96,6 @@ namespace League.Managers
                 if (_mainForm.IsHotkeyCaptureFocused())
                     return CallNextHookEx(_hookId, nCode, wParam, lParam);
 
-                //if (wParam == (IntPtr)WM_KEYDOWN)
-                //{
-                //    int vkCode = Marshal.ReadInt32(lParam);
-                //    Keys key = (Keys)vkCode;
-                //    bool isCtrlDown = (GetAsyncKeyState((int)Keys.ControlKey) & 0x8000) != 0;
-
-                //    bool isTargetKey =
-                //        _champSelect.Matches(key, isCtrlDown) ||
-                //        _myTeam.Matches(key, isCtrlDown) ||
-                //        _fullTeam.Matches(key, isCtrlDown);
-
-                //    if (isTargetKey)
-                //    {
-                //        if (DateTime.Now - _lastHookTrigger < _debounceInterval)
-                //            return (IntPtr)1;
-
-                //        _lastHookTrigger = DateTime.Now;
-                //        Debug.WriteLine($"[HotkeyManager] 热键按下: {key} (Ctrl={isCtrlDown})");
-
-                //        _mainForm.InvokeIfRequiredAsync(async () =>
-                //            await HandleHotkeyAsync(key, isCtrlDown));
-
-                //        return (IntPtr)1; // 吞掉，避免进游戏
-                //    }
-                //}
-
                 // 改成读三种修饰键
                 if (wParam == (IntPtr)WM_KEYDOWN)
                 {
@@ -129,16 +105,13 @@ namespace League.Managers
                     bool isShiftDown = (GetAsyncKeyState((int)Keys.ShiftKey) & 0x8000) != 0;
                     bool isAltDown = (GetAsyncKeyState((int)Keys.Menu) & 0x8000) != 0;
 
-                    //bool isTargetKey =
-                    //    _champSelect.Matches(key, isCtrlDown, isShiftDown, isAltDown) ||
-                    //    _myTeam.Matches(key, isCtrlDown, isShiftDown, isAltDown) ||
-                    //    _fullTeam.Matches(key, isCtrlDown, isShiftDown, isAltDown);
                     bool isTargetKey =
                     _champSelect.Matches(key, isCtrlDown, isShiftDown, isAltDown) ||
                     _myTeam.Matches(key, isCtrlDown, isShiftDown, isAltDown) ||
                     _fullTeam.Matches(key, isCtrlDown, isShiftDown, isAltDown) ||
                     _chatShow.Matches(key, isCtrlDown, isShiftDown, isAltDown) ||
-                    _chatHide.Matches(key, isCtrlDown, isShiftDown, isAltDown);
+                    _chatHide.Matches(key, isCtrlDown, isShiftDown, isAltDown) ||
+                    _chatCalibrate.Matches(key, isCtrlDown, isShiftDown, isAltDown);
 
                     if (isTargetKey)
                     {
@@ -163,46 +136,6 @@ namespace League.Managers
             return CallNextHookEx(_hookId, nCode, wParam, lParam);
         }
 
-        //private async Task HandleHotkeyAsync(Keys key, bool isCtrlDown)
-        //{
-        //    try
-        //    {
-        //        string phase = await GetGameflowPhaseSafe();
-
-        //        if (_champSelect.Matches(key, isCtrlDown))
-        //        {
-        //            if (phase == "ChampSelect")
-        //            {
-        //                Debug.WriteLine("[HotkeyManager] 选人热键已触发");
-        //                OnChampSelectF7?.Invoke();
-        //            }
-        //            else
-        //            {
-        //                Debug.WriteLine($"[HotkeyManager] 选人热键已忽略 (当前阶段: {phase})");
-        //            }
-        //            return;
-        //        }
-
-        //        if (phase == "InProgress")
-        //        {
-        //            if (_myTeam.Matches(key, isCtrlDown))
-        //            {
-        //                Debug.WriteLine("[HotkeyManager] 我方热键 → 发送我方队伍");
-        //                OnMyTeamHotkey?.Invoke();
-        //            }
-        //            else if (_fullTeam.Matches(key, isCtrlDown))
-        //            {
-        //                Debug.WriteLine("[HotkeyManager] 全队热键 → 发送全队信息");
-        //                OnFullTeamHotkey?.Invoke();
-        //            }
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        Debug.WriteLine($"[HotkeyManager] 处理热键异常: {ex.Message}");
-        //    }
-        //}
-
         // 签名与匹配同步改掉
         private async Task HandleHotkeyAsync(Keys key, bool isCtrlDown, bool isShiftDown, bool isAltDown)
         {
@@ -219,6 +152,11 @@ namespace League.Managers
                 if (_chatHide.Matches(key, isCtrlDown, isShiftDown, isAltDown))
                 {
                     OnChatHideHotkey?.Invoke();
+                    return;
+                }
+                if (_chatCalibrate.Matches(key, isCtrlDown, isShiftDown, isAltDown))
+                {
+                    OnChatCalibrateHotkey?.Invoke();
                     return;
                 }
 
@@ -283,61 +221,8 @@ namespace League.Managers
             OnChampSelectF7 = null;
             OnChatShowHotkey = null;
             OnChatHideHotkey = null;
+            OnChatCalibrateHotkey = null;
         }
-
-        //private readonly struct HotkeySpec
-        //{
-        //    public Keys Key { get; }
-        //    public bool RequireCtrl { get; }
-
-        //    public HotkeySpec(Keys key, bool requireCtrl)
-        //    {
-        //        Key = key;
-        //        RequireCtrl = requireCtrl;
-        //    }
-
-        //    public bool Matches(Keys key, bool isCtrlDown)
-        //    {
-        //        if (key != Key) return false;
-        //        // 要求 Ctrl 时必须按下；不要求时不能按着 Ctrl（避免和 Ctrl+Fx 冲突）
-        //        return RequireCtrl ? isCtrlDown : !isCtrlDown;
-        //    }
-
-        //    public override string ToString() =>
-        //        RequireCtrl ? $"Ctrl+{Key}" : Key.ToString();
-
-        //    public static HotkeySpec Parse(string? text, string fallback = "F9")
-        //    {
-        //        if (string.IsNullOrWhiteSpace(text))
-        //            text = fallback;
-
-        //        text = text.Trim();
-        //        bool ctrl = false;
-        //        string keyPart = text;
-
-        //        if (text.Contains('+'))
-        //        {
-        //            var parts = text.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        //            foreach (var p in parts)
-        //            {
-        //                if (p.Equals("Ctrl", StringComparison.OrdinalIgnoreCase) ||
-        //                    p.Equals("Control", StringComparison.OrdinalIgnoreCase))
-        //                {
-        //                    ctrl = true;
-        //                }
-        //                else
-        //                {
-        //                    keyPart = p;
-        //                }
-        //            }
-        //        }
-
-        //        if (Enum.TryParse<Keys>(keyPart, ignoreCase: true, out var key) && key != Keys.None)
-        //            return new HotkeySpec(key, ctrl);
-
-        //        return Parse(fallback, "F9");
-        //    }
-        //}
 
         /// <summary>
         /// 热键支持多组合（Ctrl / Shift / Alt）

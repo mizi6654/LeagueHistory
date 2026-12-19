@@ -114,6 +114,7 @@ namespace League
                 if (_chatOverlay != null && !_chatOverlay.IsDisposed)
                     _chatOverlay.HideOverlay();
             };
+            _hotkeyManager.OnChatCalibrateHotkey += async () => await RunInGameCalibrateAsync();
 
             // 状态栏（Designer 里已有 statusStrip1、两个 Label）
             _statusBar = new StatusBarManager(
@@ -293,6 +294,51 @@ namespace League
                 {
                     btnClearWebAuth.Click -= BtnClearWebAuth_Click;
                     btnClearWebAuth.Click += BtnClearWebAuth_Click;
+                }
+
+                // 快捷键的支持
+                if (chkChatAutoTranslate != null)
+                {
+                    chkChatAutoTranslate.Checked = _appConfig.ChatAutoTranslate;
+                    chkChatAutoTranslate.CheckedChanged -= ChkChatAutoTranslate_CheckedChanged;
+                    chkChatAutoTranslate.CheckedChanged += ChkChatAutoTranslate_CheckedChanged;
+                }
+                if (txtChatHotkeyCalibrate != null)
+                {
+                    txtChatHotkeyCalibrate.ReadOnly = true;
+                    txtChatHotkeyCalibrate.Text = string.IsNullOrWhiteSpace(_appConfig.HotkeyChatCalibrate)
+                        ? "Ctrl+F6" : _appConfig.HotkeyChatCalibrate;
+                    txtChatHotkeyCalibrate.KeyDown -= HotkeyTextBox_KeyDown;
+                    txtChatHotkeyCalibrate.KeyDown += HotkeyTextBox_KeyDown;
+                }
+                if (cboChatTargetLang != null && cboChatTargetLang.Items.Count > 0)
+                {
+                    cboChatTargetLang.SelectedIndex = Math.Clamp(_appConfig.ChatTargetLangIndex, 0, cboChatTargetLang.Items.Count - 1);
+                    cboChatTargetLang.SelectedIndexChanged -= CboChatTargetLang_SelectedIndexChanged;
+                    cboChatTargetLang.SelectedIndexChanged += CboChatTargetLang_SelectedIndexChanged;
+                }
+
+                // 提示词
+                if (txtChatOcrPrompt != null)
+                {
+                    txtChatOcrPrompt.Text = string.IsNullOrWhiteSpace(_appConfig.ChatOcrPrompt)
+                        ? DeepSeekWebRecognizer.DefaultOcrPrompt
+                        : _appConfig.ChatOcrPrompt;
+                    txtChatOcrPrompt.Leave -= TxtChatPrompt_Leave;
+                    txtChatOcrPrompt.Leave += TxtChatPrompt_Leave;
+                }
+                if (txtChatTranslatePrompt != null)
+                {
+                    txtChatTranslatePrompt.Text = string.IsNullOrWhiteSpace(_appConfig.ChatTranslatePrompt)
+                        ? DeepSeekWebRecognizer.DefaultTranslatePrompt
+                        : _appConfig.ChatTranslatePrompt;
+                    txtChatTranslatePrompt.Leave -= TxtChatPrompt_Leave;
+                    txtChatTranslatePrompt.Leave += TxtChatPrompt_Leave;
+                }
+                if (btnResetChatPrompts != null)
+                {
+                    btnResetChatPrompts.Click -= BtnResetChatPrompts_Click;
+                    btnResetChatPrompts.Click += BtnResetChatPrompts_Click;
                 }
 
                 ApplyChatTranslateEnabledUi();
@@ -1081,6 +1127,11 @@ namespace League
                     tb.Text = "F10";
                     _appConfig.HotkeyChatHide = tb.Text;
                 }
+                else if (tb == txtChatHotkeyCalibrate)
+                {
+                    tb.Text = "Ctrl+F6";
+                    _appConfig.HotkeyChatCalibrate = tb.Text;
+                }
 
                 SaveAppConfig();
                 _hotkeyManager?.ApplyConfig(_appConfig);
@@ -1123,69 +1174,128 @@ namespace League
                 _appConfig.HotkeyChatShow = text;
             else if (tb == txtChatHotkeyHide) 
                 _appConfig.HotkeyChatHide = text;
+            else if (tb == txtChatHotkeyCalibrate)
+                _appConfig.HotkeyChatCalibrate = text;
+
 
             SaveAppConfig();
             _hotkeyManager?.ApplyConfig(_appConfig);
         }
 
-        /// <summary>
-        /// 聊天识别热键回调（先占位，后续接截图+识别）
-        /// </summary>
-        //private async Task HandleChatRecognizeAsync()
-        //{
-        //    try
-        //    {
-        //        if (_appConfig == null || !_appConfig.EnableChatTranslate)
-        //        {
-        //            Debug.WriteLine("[聊天识别] 未启用，已忽略");
-        //            return;
-        //        }
-
-        //        int x = _appConfig.ChatRegionX;
-        //        int y = _appConfig.ChatRegionY;
-        //        int w = _appConfig.ChatRegionWidth;
-        //        int h = _appConfig.ChatRegionHeight;
-
-        //        if (w <= 10 || h <= 10)
-        //        {
-        //            MessageBox.Show("请先点击「校准聊天区域」框选游戏聊天区。", "聊天识别",
-        //                MessageBoxButtons.OK, MessageBoxIcon.Information);
-        //            return;
-        //        }
-
-        //        byte[] png = await Task.Run(() => ScreenCaptureService.CaptureRegion(x, y, w, h));
-
-        //        IChatRecognizer recognizer = _appConfig.ChatProvider switch
-        //        {
-        //            1 => new DeepSeekApiRecognizer(_appConfig.DeepSeekApiKey),
-        //            _ => new DeepSeekWebRecognizer(_appConfig.DeepSeekWebToken)
-        //        };
-
-        //        string text = await recognizer.RecognizeAsync(png);
-
-        //        EnsureChatOverlay();
-        //        _chatOverlay!.SetClickThrough(_appConfig.ChatOverlayClickThrough);
-        //        _chatOverlay.SetContent(text);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        Debug.WriteLine($"[聊天识别] 异常: {ex}");
-        //        MessageBox.Show("识别失败：\n" + ex.Message, "聊天识别",
-        //            MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        //    }
-        //}
-
         private void EnsureChatOverlay()
         {
-            if (_chatOverlay == null || _chatOverlay.IsDisposed)
+            if (_chatOverlay != null && !_chatOverlay.IsDisposed)
+                return;
+
+            _chatOverlay = new ChatOverlayForm();
+            _chatOverlay.SetClickThrough(_appConfig?.ChatOverlayClickThrough == true);
+            _chatOverlay.AutoTranslate = _appConfig?.ChatAutoTranslate == true;
+
+            // 与主界面配置同步：目标语言
+            _chatOverlay.TargetLangIndex = _appConfig?.ChatTargetLangIndex ?? 0;
+            _chatOverlay.TargetLangChanged += idx =>
             {
-                _chatOverlay = new ChatOverlayForm();
-                if (_appConfig != null)
-                    _chatOverlay.SetClickThrough(_appConfig.ChatOverlayClickThrough);
+                if (_appConfig == null) return;
+                _appConfig.ChatTargetLangIndex = idx;
+                if (cboChatTargetLang != null
+                    && idx >= 0
+                    && idx < cboChatTargetLang.Items.Count
+                    && cboChatTargetLang.SelectedIndex != idx)
+                {
+                    cboChatTargetLang.SelectedIndex = idx;
+                }
+                SaveAppConfig();
+            };
+
+            _chatOverlay.AutoTranslateChanged += on =>
+            {
+                if (_appConfig == null) return;
+                _appConfig.ChatAutoTranslate = on;
+                if (chkChatAutoTranslate != null && chkChatAutoTranslate.Checked != on)
+                    chkChatAutoTranslate.Checked = on;
+                SaveAppConfig();
+            };
+
+            // 翻译：结果写入「译文」栏（语言用悬浮窗当前选择）
+            _chatOverlay.TranslateRequested += async src =>
+            {
+                await TranslateChatTextAsync(src);
+            };
+
+            // 发送：按行发到游戏
+            _chatOverlay.SendRequested += async msg =>
+            {
+                if (_chatSender == null || string.IsNullOrWhiteSpace(msg)) return;
+                foreach (var line in msg.Replace("\r\n", "\n").Split('\n'))
+                {
+                    var t = line.Trim();
+                    if (t.Length == 0) continue;
+                    try
+                    {
+                        await _chatSender.SendRawInGameAsync(t);
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"[聊天发送] {ex.Message}");
+                    }
+                    await Task.Delay(100);
+                }
+            };
+        }
+
+        /// <summary>
+        /// 翻译方法（与识别共用 Web 通道）
+        /// </summary>
+        /// <param name="source"></param>
+        /// <returns></returns>
+        private async Task TranslateChatTextAsync(string source)
+        {
+            if (_appConfig == null || string.IsNullOrWhiteSpace(source)) return;
+            EnsureChatOverlay();
+
+            try
+            {
+                if (_appConfig.ChatProvider != 0)
+                {
+                    _chatOverlay!.SetTranslated("官方 API 翻译尚未实现，请用网页版通道。");
+                    return;
+                }
+
+                var web = new DeepSeekWebRecognizer(
+                        _appConfig.DeepSeekWebToken,
+                        _appConfig.DeepSeekWebCookie,
+                        _appConfig.ChatOcrPrompt,
+                        _appConfig.ChatTranslatePrompt);
+
+                // 优先用悬浮窗里的「译成」；没有则退回配置
+                var lang = _chatOverlay?.GetTargetLangName()
+                           ?? GetChatTargetLangName(_appConfig.ChatTargetLangIndex);
+
+                var progress = new Progress<string>(partial =>
+                {
+                    _chatOverlay?.SetTranslated(partial, scrollToEnd: true);
+                });
+
+                var translated = await web.TranslateTextAsync(source, lang, progress);
+                _chatOverlay!.SetTranslated(translated ?? "", scrollToEnd: false);
+                _chatOverlay.ShowOverlay();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[聊天翻译] {ex}");
+                _chatOverlay?.SetTranslated("翻译失败：\r\n" + ex.Message);
             }
         }
 
-        private void BtnCalibrateRegion_Click(object? sender, EventArgs e)
+        private static string GetChatTargetLangName(int index) => index switch
+        {
+            1 => "English",
+            2 => "日本語",
+            3 => "한국어",
+            _ => "中文"
+        };
+
+        private async void BtnCalibrateRegion_Click(object? sender, EventArgs e)
         {
             if (_appConfig == null || !_appConfig.EnableChatTranslate)
             {
@@ -1193,17 +1303,25 @@ namespace League
                 return;
             }
 
-            using var dlg = new RegionSelectForm();
-            if (dlg.ShowDialog(this) != DialogResult.OK) return;
-
-            var r = dlg.SelectedRegion;
-            _appConfig.ChatRegionX = r.X;
-            _appConfig.ChatRegionY = r.Y;
-            _appConfig.ChatRegionWidth = r.Width;
-            _appConfig.ChatRegionHeight = r.Height;
-            SaveAppConfig();
-            UpdateChatRegionLabel();
+            try
+            {
+                await Task.Delay(150);
+                using var f = new RegionSelectForm();
+                if (f.ShowDialog(this) == DialogResult.OK)
+                {
+                    var r = f.SelectedRegion;
+                    // 写入 ChatRegionX/Y/Width/Height 并保存
+                    _appConfig.ChatRegionX = r.X;
+                    _appConfig.ChatRegionY = r.Y;
+                    _appConfig.ChatRegionWidth = r.Width;
+                    _appConfig.ChatRegionHeight = r.Height;
+                    SaveAppConfig();
+                    UpdateChatRegionLabel();
+                }
+            }
+            catch { }
         }
+
 
         private void UpdateChatRegionLabel()
         {
@@ -1244,36 +1362,37 @@ namespace League
         /// <returns></returns>
         private async Task RunChatRecognizeAsync(bool force = false)
         {
+            if (_appConfig == null) return;
+            if (!force && !_appConfig.EnableChatTranslate) return;
+            if (!_appConfig.EnableChatTranslate)
+            {
+                Debug.WriteLine("[聊天识别] 未启用，忽略");
+                return;
+            }
+
+            Debug.WriteLine($"[聊天识别] Run 开始 force={force}");
+
+            int x = _appConfig.ChatRegionX;
+            int y = _appConfig.ChatRegionY;
+            int w = _appConfig.ChatRegionWidth;
+            int h = _appConfig.ChatRegionHeight;
+            if (w <= 0 || h <= 0)
+            {
+                MessageBox.Show("请先校准聊天区域（游戏内按住 Z 后 Ctrl+F6，或使用「校准聊天区域」按钮）。",
+                    "聊天识别", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            Debug.WriteLine($"[聊天识别] 区域 ({x},{y}) {w}x{h}");
+
             try
             {
-                Debug.WriteLine($"[聊天识别] Run 开始 force={force}");
-                if (_appConfig == null) { Debug.WriteLine("[聊天识别] _appConfig 为空"); return; }
-
-                if (!_appConfig.EnableChatTranslate)
-                {
-                    MessageBox.Show("请先勾选「启用聊天识别翻译」。", "聊天识别",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return;
-                }
-
-                int x = _appConfig.ChatRegionX;
-                int y = _appConfig.ChatRegionY;
-                int w = _appConfig.ChatRegionWidth;
-                int h = _appConfig.ChatRegionHeight;
-                Debug.WriteLine($"[聊天识别] 区域 ({x},{y}) {w}x{h}");
-                if (w <= 10 || h <= 10)
-                {
-                    MessageBox.Show("请先「校准聊天区域」。", "聊天识别",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return;
-                }
-
-                // —— 立刻出窗 ——
                 EnsureChatOverlay();
                 _chatOverlay!.SetClickThrough(_appConfig.ChatOverlayClickThrough);
-                _chatOverlay.SetContent("识别中…");
+                _chatOverlay.SetOriginal("识别中…", scrollToEnd: false);
                 _chatOverlay.ShowOverlay();
 
+                // 不再自动按 Z：请在游戏内先手动按住 Z 再按热键
                 byte[] png = await Task.Run(() => ScreenCaptureService.CaptureRegion(x, y, w, h));
                 Debug.WriteLine($"[聊天识别] 截图 {png.Length} 字节");
 
@@ -1293,32 +1412,43 @@ namespace League
                     1 => new DeepSeekApiRecognizer(_appConfig.DeepSeekApiKey),
                     _ => new DeepSeekWebRecognizer(
                             _appConfig.DeepSeekWebToken,
-                            _appConfig.DeepSeekWebCookie)
+                            _appConfig.DeepSeekWebCookie,
+                            _appConfig.ChatOcrPrompt,
+                            _appConfig.ChatTranslatePrompt)
                 };
 
-                // 流式：后台线程回调里切回 UI
+                // 流式进度 → 原文栏
                 var progress = new Progress<string>(partial =>
                 {
                     if (_chatOverlay == null || _chatOverlay.IsDisposed) return;
-                    _chatOverlay.SetContent(partial, scrollToEnd: true);
+                    _chatOverlay.SetOriginal(partial, scrollToEnd: true);
                 });
 
                 string text = await recognizer.RecognizeAsync(png, progress);
                 Debug.WriteLine($"[聊天识别] 结果长度 {text?.Length ?? 0}");
 
-                _chatOverlay.SetClickThrough(_appConfig.ChatOverlayClickThrough);
-                _chatOverlay.SetContent(text ?? "", scrollToEnd: false);
+                _chatOverlay.SetOriginal(text ?? "", scrollToEnd: false);
                 _chatOverlay.ShowOverlay();
+
+                // 识别后自动翻译 → 译文栏
+                if (_appConfig.ChatAutoTranslate
+                    && !string.IsNullOrWhiteSpace(text)
+                    && !text.StartsWith("错误", StringComparison.Ordinal))
+                {
+                    await TranslateChatTextAsync(text);
+                }
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"[聊天识别] 异常: {ex}");
                 try
                 {
-                    _chatOverlay?.SetContent("识别失败：\r\n" + ex.Message);
+                    EnsureChatOverlay();
+                    _chatOverlay?.SetOriginal("识别失败：\r\n" + ex.Message);
                     _chatOverlay?.ShowOverlay();
                 }
                 catch { /* ignore */ }
+
                 MessageBox.Show("识别失败：\n" + ex.Message, "聊天识别",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
@@ -1351,6 +1481,17 @@ namespace League
             if (lblChatRegion != null) lblChatRegion.Enabled = on;
             if (lnkChatOcrFolder != null) lnkChatOcrFolder.Enabled = on;
             if (lblChatFeatureTip != null) lblChatFeatureTip.Enabled = on;
+            if (chkChatAutoTranslate != null) chkChatAutoTranslate.Enabled = on;
+            if (lblHotkeyCalibrate != null) lblHotkeyCalibrate.Enabled = on;
+            if (txtChatHotkeyCalibrate != null) txtChatHotkeyCalibrate.Enabled = on;
+            if (lblChatTargetLang != null) lblChatTargetLang.Enabled = on;
+            if (cboChatTargetLang != null) cboChatTargetLang.Enabled = on;
+            if (grpChatPrompts != null) grpChatPrompts.Enabled = on;
+            if (txtChatOcrPrompt != null) txtChatOcrPrompt.Enabled = on;
+            if (txtChatTranslatePrompt != null) txtChatTranslatePrompt.Enabled = on;
+            if (btnResetChatPrompts != null) btnResetChatPrompts.Enabled = on;
+            if (lblChatOcrPrompt != null) lblChatOcrPrompt.Enabled = on;
+            if (lblChatTranslatePrompt != null) lblChatTranslatePrompt.Enabled = on;
 
             if (!on)
             {
@@ -1419,6 +1560,108 @@ namespace League
                     txtDeepSeekCookie.Text = f.CapturedCookie;
                 TxtDeepSeekAuth_Leave(sender, e);
             }
+        }
+
+        private void ChkChatAutoTranslate_CheckedChanged(object? sender, EventArgs e)
+        {
+            if (_appConfig == null || chkChatAutoTranslate == null) return;
+            _appConfig.ChatAutoTranslate = chkChatAutoTranslate.Checked;
+            SaveAppConfig();
+
+            // 与悬浮窗勾选同步（若已创建）
+            if (_chatOverlay != null && !_chatOverlay.IsDisposed)
+                _chatOverlay.AutoTranslate = _appConfig.ChatAutoTranslate;
+        }
+
+        private void CboChatTargetLang_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            if (_appConfig == null || cboChatTargetLang == null) return;
+            _appConfig.ChatTargetLangIndex = Math.Max(0, cboChatTargetLang.SelectedIndex);
+            SaveAppConfig();
+
+            if (_chatOverlay != null && !_chatOverlay.IsDisposed)
+                _chatOverlay.TargetLangIndex = _appConfig.ChatTargetLangIndex;
+        }
+
+        private void TxtChatPrompt_Leave(object? sender, EventArgs e)
+        {
+            if (_appConfig == null) return;
+
+            var ocr = txtChatOcrPrompt?.Text?.Trim() ?? "";
+            var tr = txtChatTranslatePrompt?.Text?.Trim() ?? "";
+
+            _appConfig.ChatOcrPrompt =
+                string.Equals(ocr, DeepSeekWebRecognizer.DefaultOcrPrompt, StringComparison.Ordinal)
+                    ? ""
+                    : ocr;
+            _appConfig.ChatTranslatePrompt =
+                string.Equals(tr, DeepSeekWebRecognizer.DefaultTranslatePrompt, StringComparison.Ordinal)
+                    ? ""
+                    : tr;
+
+            SaveAppConfig();
+        }
+
+        private void BtnResetChatPrompts_Click(object? sender, EventArgs e)
+        {
+            if (txtChatOcrPrompt != null)
+                txtChatOcrPrompt.Text = DeepSeekWebRecognizer.DefaultOcrPrompt;
+            if (txtChatTranslatePrompt != null)
+                txtChatTranslatePrompt.Text = DeepSeekWebRecognizer.DefaultTranslatePrompt;
+            TxtChatPrompt_Leave(sender, e);
+        }
+
+        private async Task RunInGameCalibrateAsync()
+        {
+            if (_appConfig == null || !_appConfig.EnableChatTranslate) return;
+
+            using var f = new RegionSelectForm();
+            var dr = await f.ShowNonActivatingAsync();
+            if (dr != DialogResult.OK) return;
+
+            var r = f.SelectedRegion;
+            if (r.Width < 5 || r.Height < 5) return;
+
+            _appConfig.ChatRegionX = r.X;
+            _appConfig.ChatRegionY = r.Y;
+            _appConfig.ChatRegionWidth = r.Width;
+            _appConfig.ChatRegionHeight = r.Height;
+            SaveAppConfig();
+            UpdateChatRegionLabel();
+
+            try
+            {
+                SaveCalibratePreview(r);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[框选预览] {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 成功后：全屏图 + 红框
+        /// </summary>
+        /// <param name="regionScreen"></param>
+        private static void SaveCalibratePreview(Rectangle regionScreen)
+        {
+            var bounds = Screen.FromPoint(regionScreen.Location).Bounds;
+            using var bmp = new Bitmap(bounds.Width, bounds.Height);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.CopyFromScreen(bounds.Location, Point.Empty, bounds.Size);
+                var r = regionScreen;
+                r.Offset(-bounds.X, -bounds.Y);
+                using var pen = new Pen(Color.Red, 3);
+                g.DrawRectangle(pen, r);
+                g.DrawString($"{regionScreen.X},{regionScreen.Y} {regionScreen.Width}x{regionScreen.Height}",
+                    SystemFonts.DefaultFont, Brushes.Red, r.Left, Math.Max(0, r.Top - 18));
+            }
+            var dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ChatOcr");
+            Directory.CreateDirectory(dir);
+            var path = Path.Combine(dir, $"calibrate_{DateTime.Now:yyyyMMdd_HHmmss}.png");
+            bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+            Debug.WriteLine($"[框选预览] {path}");
         }
         #endregion
 

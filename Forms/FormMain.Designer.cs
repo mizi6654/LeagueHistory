@@ -96,6 +96,17 @@ namespace League
             rbModeCustom = new RadioButton();
             rbModeMatch = new RadioButton();
             tabPage6 = new TabPage();
+            grpChatPrompts = new GroupBox();
+            btnResetChatPrompts = new Button();
+            txtChatTranslatePrompt = new TextBox();
+            lblChatTranslatePrompt = new Label();
+            txtChatOcrPrompt = new TextBox();
+            lblChatOcrPrompt = new Label();
+            cboChatTargetLang = new ComboBox();
+            lblChatTargetLang = new Label();
+            txtChatHotkeyCalibrate = new TextBox();
+            lblHotkeyCalibrate = new Label();
+            chkChatAutoTranslate = new CheckBox();
             lblChatFeatureTip = new Label();
             grpApiAuth = new GroupBox();
             txtDeepSeekApiKey = new TextBox();
@@ -137,6 +148,7 @@ namespace League
             tabPage5.SuspendLayout();
             groupBox4.SuspendLayout();
             tabPage6.SuspendLayout();
+            grpChatPrompts.SuspendLayout();
             grpApiAuth.SuspendLayout();
             grpWebAuth.SuspendLayout();
             SuspendLayout();
@@ -825,6 +837,12 @@ namespace League
             // 
             // tabPage6
             // 
+            tabPage6.Controls.Add(grpChatPrompts);
+            tabPage6.Controls.Add(cboChatTargetLang);
+            tabPage6.Controls.Add(lblChatTargetLang);
+            tabPage6.Controls.Add(txtChatHotkeyCalibrate);
+            tabPage6.Controls.Add(lblHotkeyCalibrate);
+            tabPage6.Controls.Add(chkChatAutoTranslate);
             tabPage6.Controls.Add(lblChatFeatureTip);
             tabPage6.Controls.Add(grpApiAuth);
             tabPage6.Controls.Add(grpWebAuth);
@@ -847,6 +865,110 @@ namespace League
             tabPage6.TabIndex = 2;
             tabPage6.Text = "聊天翻译";
             tabPage6.UseVisualStyleBackColor = true;
+            // 
+            // grpChatPrompts
+            // 
+            grpChatPrompts.Controls.Add(btnResetChatPrompts);
+            grpChatPrompts.Controls.Add(txtChatTranslatePrompt);
+            grpChatPrompts.Controls.Add(lblChatTranslatePrompt);
+            grpChatPrompts.Controls.Add(txtChatOcrPrompt);
+            grpChatPrompts.Controls.Add(lblChatOcrPrompt);
+            grpChatPrompts.Location = new Point(746, 218);
+            grpChatPrompts.Name = "grpChatPrompts";
+            grpChatPrompts.Size = new Size(419, 448);
+            grpChatPrompts.TabIndex = 22;
+            grpChatPrompts.TabStop = false;
+            grpChatPrompts.Text = "提示词（空则用内置默认；翻译模板可用 {targetLang} {source}）";
+            // 
+            // btnResetChatPrompts
+            // 
+            btnResetChatPrompts.Location = new Point(317, 400);
+            btnResetChatPrompts.Name = "btnResetChatPrompts";
+            btnResetChatPrompts.Size = new Size(90, 36);
+            btnResetChatPrompts.TabIndex = 4;
+            btnResetChatPrompts.Text = "恢复默认";
+            btnResetChatPrompts.UseVisualStyleBackColor = true;
+            // 
+            // txtChatTranslatePrompt
+            // 
+            txtChatTranslatePrompt.Location = new Point(90, 208);
+            txtChatTranslatePrompt.Multiline = true;
+            txtChatTranslatePrompt.Name = "txtChatTranslatePrompt";
+            txtChatTranslatePrompt.ScrollBars = ScrollBars.Vertical;
+            txtChatTranslatePrompt.Size = new Size(317, 180);
+            txtChatTranslatePrompt.TabIndex = 3;
+            // 
+            // lblChatTranslatePrompt
+            // 
+            lblChatTranslatePrompt.Location = new Point(8, 210);
+            lblChatTranslatePrompt.Name = "lblChatTranslatePrompt";
+            lblChatTranslatePrompt.Size = new Size(80, 17);
+            lblChatTranslatePrompt.TabIndex = 2;
+            lblChatTranslatePrompt.Text = "翻译模板";
+            // 
+            // txtChatOcrPrompt
+            // 
+            txtChatOcrPrompt.Location = new Point(90, 18);
+            txtChatOcrPrompt.Multiline = true;
+            txtChatOcrPrompt.Name = "txtChatOcrPrompt";
+            txtChatOcrPrompt.ScrollBars = ScrollBars.Vertical;
+            txtChatOcrPrompt.Size = new Size(317, 180);
+            txtChatOcrPrompt.TabIndex = 1;
+            // 
+            // lblChatOcrPrompt
+            // 
+            lblChatOcrPrompt.Location = new Point(8, 20);
+            lblChatOcrPrompt.Name = "lblChatOcrPrompt";
+            lblChatOcrPrompt.Size = new Size(80, 17);
+            lblChatOcrPrompt.TabIndex = 0;
+            lblChatOcrPrompt.Text = "OCR 抄写";
+            // 
+            // cboChatTargetLang
+            // 
+            cboChatTargetLang.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboChatTargetLang.FormattingEnabled = true;
+            cboChatTargetLang.Items.AddRange(new object[] { "译为中文", "译为英语", "译为日语", "译为韩语" });
+            cboChatTargetLang.Location = new Point(360, 517);
+            cboChatTargetLang.Name = "cboChatTargetLang";
+            cboChatTargetLang.Size = new Size(140, 25);
+            cboChatTargetLang.TabIndex = 21;
+            // 
+            // lblChatTargetLang
+            // 
+            lblChatTargetLang.AutoSize = true;
+            lblChatTargetLang.Location = new Point(290, 520);
+            lblChatTargetLang.Name = "lblChatTargetLang";
+            lblChatTargetLang.Size = new Size(56, 17);
+            lblChatTargetLang.TabIndex = 20;
+            lblChatTargetLang.Text = "翻译目标";
+            // 
+            // txtChatHotkeyCalibrate
+            // 
+            txtChatHotkeyCalibrate.Location = new Point(20, 592);
+            txtChatHotkeyCalibrate.Name = "txtChatHotkeyCalibrate";
+            txtChatHotkeyCalibrate.ReadOnly = true;
+            txtChatHotkeyCalibrate.Size = new Size(120, 23);
+            txtChatHotkeyCalibrate.TabIndex = 19;
+            txtChatHotkeyCalibrate.Text = "Ctrl+F6";
+            // 
+            // lblHotkeyCalibrate
+            // 
+            lblHotkeyCalibrate.AutoSize = true;
+            lblHotkeyCalibrate.Location = new Point(20, 566);
+            lblHotkeyCalibrate.Name = "lblHotkeyCalibrate";
+            lblHotkeyCalibrate.Size = new Size(688, 17);
+            lblHotkeyCalibrate.TabIndex = 18;
+            lblHotkeyCalibrate.Text = "游戏内框选聊天区域（操作方法：手按 Z 长按不松开 → Ctrl+F6 → 鼠标拖选 → 单击选中的框内，右键则取消，全程不松开 Z）";
+            // 
+            // chkChatAutoTranslate
+            // 
+            chkChatAutoTranslate.AutoSize = true;
+            chkChatAutoTranslate.Location = new Point(220, 488);
+            chkChatAutoTranslate.Name = "chkChatAutoTranslate";
+            chkChatAutoTranslate.Size = new Size(111, 21);
+            chkChatAutoTranslate.TabIndex = 17;
+            chkChatAutoTranslate.Text = "识别后自动翻译";
+            chkChatAutoTranslate.UseVisualStyleBackColor = true;
             // 
             // lblChatFeatureTip
             // 
@@ -984,17 +1106,17 @@ namespace League
             // lnkChatOcrFolder
             // 
             lnkChatOcrFolder.AutoSize = true;
-            lnkChatOcrFolder.Location = new Point(20, 585);
+            lnkChatOcrFolder.Location = new Point(20, 628);
             lnkChatOcrFolder.Name = "lnkChatOcrFolder";
-            lnkChatOcrFolder.Size = new Size(139, 17);
+            lnkChatOcrFolder.Size = new Size(536, 17);
             lnkChatOcrFolder.TabIndex = 11;
             lnkChatOcrFolder.TabStop = true;
-            lnkChatOcrFolder.Text = "打开截图目录 (ChatOcr)";
+            lnkChatOcrFolder.Text = "打开截图目录 (ChatOcr)，查看 “calibrate_xxxx” 是否与有聊天区域截图，坐标是否与区域坐标对齐";
             // 
             // lblChatRegion
             // 
             lblChatRegion.AutoSize = true;
-            lblChatRegion.Location = new Point(20, 560);
+            lblChatRegion.Location = new Point(162, 595);
             lblChatRegion.Name = "lblChatRegion";
             lblChatRegion.Size = new Size(75, 17);
             lblChatRegion.TabIndex = 10;
@@ -1121,6 +1243,8 @@ namespace League
             groupBox4.PerformLayout();
             tabPage6.ResumeLayout(false);
             tabPage6.PerformLayout();
+            grpChatPrompts.ResumeLayout(false);
+            grpChatPrompts.PerformLayout();
             grpApiAuth.ResumeLayout(false);
             grpApiAuth.PerformLayout();
             grpWebAuth.ResumeLayout(false);
@@ -1220,5 +1344,16 @@ namespace League
         private TextBox txtDeepSeekApiKey;
         private Label lblApiTip;
         private Label lblChatFeatureTip;
+        private TextBox txtChatHotkeyCalibrate;
+        private Label lblHotkeyCalibrate;
+        private CheckBox chkChatAutoTranslate;
+        private ComboBox cboChatTargetLang;
+        private Label lblChatTargetLang;
+        private GroupBox grpChatPrompts;
+        private Label lblChatOcrPrompt;
+        private Button btnResetChatPrompts;
+        private TextBox txtChatTranslatePrompt;
+        private Label lblChatTranslatePrompt;
+        private TextBox txtChatOcrPrompt;
     }
 }

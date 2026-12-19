@@ -14,13 +14,25 @@ public class DeepSeekWebRecognizer : IChatRecognizer
     private readonly string _tokenRaw;
     private readonly string _cookie;
     private static readonly HttpClient Http = CreateClient();
+    private static string? _cachedSessionId;
+    private static string? _cachedSessionToken; // 换号要失效
 
-    private const string PromptZh =
+    private readonly string? _ocrPromptOverride;
+    private readonly string? _translatePromptOverride;
+
+    public const string DefaultOcrPrompt =
         "这是《英雄联盟》游戏内【聊天记录】截图（半透明黑底区域）。" +
         "只抄写聊天消息行：带[队伍]/[全部]等频道前缀的，或「玩家名: 内容」形式的对话，以及聊天框内的系统提示句。" +
         "不要抄写：英雄头顶名字、血条、技能名、小地图、击杀横幅、与聊天气泡无关的浮动字。" +
         "若某行是场景里的单位名称而不是聊天记录，直接丢弃。" +
-        "按从上到下顺序，一行一条，仅用换行分隔；不翻译、不解释、无序号、无 markdown。";
+        "按从上到下顺序，一行一条，仅用换行分隔；不翻译、不解释、无序号、无 markdown。" +
+        "顶部/底部被裁切的半行丢弃，不要补全。";
+
+    public const string DefaultTranslatePrompt =
+        "将下列《英雄联盟》聊天记录全部翻译为【{targetLang}】。" +
+        "要求：每一行都保留；外文必须译出；已是目标语的句子保持原样；" +
+        "玩家名、英雄名、[队伍]/[全部]等标记可保留；不要合并行、不要解释、不要 markdown。\n\n" +
+        "{source}";
 
     private static readonly HashSet<string> StatusTokens = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -28,10 +40,23 @@ public class DeepSeekWebRecognizer : IChatRecognizer
         "CLOSE", "CLOSED", "ERROR", "STOP", "WIP"
     };
 
-    public DeepSeekWebRecognizer(string userTokenOrJson, string? cookie = null)
+    //public DeepSeekWebRecognizer(string userTokenOrJson, string? cookie = null)
+    //{
+    //    _tokenRaw = userTokenOrJson ?? "";
+    //    _cookie = cookie ?? "";
+    //}
+    public DeepSeekWebRecognizer(
+    string userTokenOrJson,
+    string? cookie = null,
+    string? ocrPrompt = null,
+    string? translatePromptTemplate = null)
     {
         _tokenRaw = userTokenOrJson ?? "";
         _cookie = cookie ?? "";
+        _ocrPromptOverride = string.IsNullOrWhiteSpace(ocrPrompt) ? null : ocrPrompt.Trim();
+        _translatePromptOverride = string.IsNullOrWhiteSpace(translatePromptTemplate)
+            ? null
+            : translatePromptTemplate.Trim();
     }
 
     private static HttpClient CreateClient()
@@ -61,7 +86,8 @@ public class DeepSeekWebRecognizer : IChatRecognizer
         try
         {
             progress?.Report("识别中…（创建会话）");
-            var sessionId = await CreateSessionAsync(token, ct);
+            //var sessionId = await CreateSessionAsync(token, ct);
+            var sessionId = await GetOrCreateSessionAsync(token, ct);   // 复用 sessionId
             Debug.WriteLine($"[DeepSeekWeb] sessionId={sessionId}");
             if (string.IsNullOrEmpty(sessionId))
                 return "错误：创建会话失败，请重新登录";
@@ -79,7 +105,8 @@ public class DeepSeekWebRecognizer : IChatRecognizer
                 return "错误：文件处理超时或失败";
 
             progress?.Report("识别中…（生成中）");
-            var text = await CompleteAsync(token, sessionId, fileId, PromptZh, progress, ct);
+            var prompt = _ocrPromptOverride ?? DefaultOcrPrompt;
+            var text = await CompleteAsync(token, sessionId, fileId, prompt, progress, ct);
             text = NormalizeChatLines(text);
             Debug.WriteLine("[DeepSeekWeb] preview=" + EscapePreview(text));
             Debug.WriteLine($"[DeepSeekWeb] resultLen={text.Length}");
@@ -445,6 +472,154 @@ public class DeepSeekWebRecognizer : IChatRecognizer
 
     private static string Truncate(string s, int n)
         => string.IsNullOrEmpty(s) ? "" : (s.Length <= n ? s : s[..n] + "...");
+
+    private async Task<string?> GetOrCreateSessionAsync(string token, CancellationToken ct)
+    {
+        if (!string.IsNullOrEmpty(_cachedSessionId)
+            && string.Equals(_cachedSessionToken, token, StringComparison.Ordinal))
+        {
+            Debug.WriteLine($"[DeepSeekWeb] 复用 sessionId={_cachedSessionId}");
+            return _cachedSessionId;
+        }
+
+        var id = await CreateSessionAsync(token, ct);
+        if (!string.IsNullOrEmpty(id))
+        {
+            _cachedSessionId = id;
+            _cachedSessionToken = token;
+        }
+        return id;
+    }
+
+    public static void ClearSessionCache()
+    {
+        _cachedSessionId = null;
+        _cachedSessionToken = null;
+    }
+
+    #region 纯文本翻译
+    public async Task<string> TranslateTextAsync(
+    string sourceText,
+    string targetLang = "中文",
+    IProgress<string>? progress = null,
+    CancellationToken ct = default)
+    {
+        var token = DeepSeekTokenHelper.Normalize(_tokenRaw);
+        if (string.IsNullOrEmpty(token) || token.Length < 16)
+            return "错误：未配置有效 userToken";
+        if (string.IsNullOrWhiteSpace(sourceText))
+            return "";
+
+        progress?.Report("翻译中…");
+        var sessionId = await GetOrCreateSessionAsync(token, ct);
+        if (string.IsNullOrEmpty(sessionId))
+            return "错误：创建会话失败";
+
+        //    var prompt =
+        //    $"将下列《英雄联盟》聊天记录全部翻译为【{targetLang}】。" +
+        //    "要求：每一行都保留；外文必须译出；已是目标语的句子保持原样；" +
+        //    "玩家名、英雄名、[队伍]/[全部]等标记可保留；不要合并行、不要解释、不要 markdown。\n\n" +
+        //sourceText;
+
+        var template = _translatePromptOverride ?? DefaultTranslatePrompt;
+        var prompt = template
+            .Replace("{targetLang}", targetLang ?? "中文", StringComparison.Ordinal)
+            .Replace("{source}", sourceText ?? "", StringComparison.Ordinal);
+
+        // 若用户模板里忘了写 {source}，自动拼上，避免空译
+        if (_translatePromptOverride != null
+            && !_translatePromptOverride.Contains("{source}", StringComparison.Ordinal))
+        {
+            prompt = prompt + "\n\n" + sourceText;
+        }
+
+        // 不带图：ref_file_ids 空数组
+        var text = await CompleteTextAsync(token, sessionId, prompt, progress, ct);
+        return NormalizeChatLines(text);
+    }
+
+    private async Task<string> CompleteTextAsync(
+    string token,
+    string sessionId,
+    string prompt,
+    IProgress<string>? progress,
+    CancellationToken ct)
+    {
+        var pow = await CreateAndSolvePowAsync(token, "/api/v0/chat/completion", ct);
+        Debug.WriteLine($"[DeepSeekWeb] text completion pow ok={pow != null}");
+        if (string.IsNullOrEmpty(pow))
+            throw new Exception("completion PoW 失败");
+
+        var payload = JsonSerializer.Serialize(new
+        {
+            chat_session_id = sessionId,
+            parent_message_id = (int?)null,
+            model_type = "default",
+            prompt,
+            ref_file_ids = Array.Empty<string>(),  // 不带图
+            thinking_enabled = false,
+            search_enabled = false,
+            preempt = false
+        });
+
+        using var req = NewJsonRequest(HttpMethod.Post, "/api/v0/chat/completion", token, payload);
+        req.Headers.TryAddWithoutValidation("X-Ds-Pow-Response", pow);
+        req.Headers.TryAddWithoutValidation("Accept", "text/event-stream");
+
+        using var resp = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
+        Debug.WriteLine($"[DeepSeekWeb] completion HTTP={(int)resp.StatusCode}");
+        if (!resp.IsSuccessStatusCode)
+        {
+            var err = await resp.Content.ReadAsStringAsync(ct);
+            throw new Exception($"completion {(int)resp.StatusCode}: {Truncate(err, 250)}");
+        }
+
+        var sb = new StringBuilder();
+        var state = new SseTextState();
+        var lastReport = DateTime.UtcNow;
+        int dbg = 0;
+
+        await using var stream = await resp.Content.ReadAsStreamAsync(ct);
+        using var reader = new StreamReader(stream);
+        string? line;
+        while ((line = await reader.ReadLineAsync(ct)) != null)
+        {
+            if (!line.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+                continue;
+            var data = line["data:".Length..].Trim();
+            if (data is "" or "[DONE]") continue;
+
+            if (dbg < 10)
+            {
+                dbg++;
+                Debug.WriteLine($"[DeepSeekWeb] sse#{dbg} {Truncate(data, 220)}");
+            }
+
+            try
+            {
+                using var doc = JsonDocument.Parse(data);
+                ExtractTextDelta(doc.RootElement, sb, state);
+
+                if (progress != null
+                    && sb.Length > 0
+                    && (DateTime.UtcNow - lastReport).TotalMilliseconds >= 80)
+                {
+                    lastReport = DateTime.UtcNow;
+                    progress.Report(NormalizeChatLines(sb.ToString()));
+                }
+            }
+            catch
+            {
+                // 非 JSON 忽略
+            }
+        }
+
+        if (progress != null && sb.Length > 0)
+            progress.Report(NormalizeChatLines(sb.ToString()));
+
+        return sb.ToString();
+    }
+    #endregion
 }
 
 /// <summary>DeepSeekHashV1 = SHA3-256，Keccak-f 跳过 round 0（只做 1..23）。</summary>
